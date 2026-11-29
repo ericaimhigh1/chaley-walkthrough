@@ -1,6 +1,6 @@
 # Contributing
 
-Read [PROJECT_SPEC.md](PROJECT_SPEC.md) and [USAGE.md](docs/USAGE.md) first. Keep this repository a standalone library. Do not add dashboards, external consumer projects, runtime dependencies or unrelated features without agreement. Minimal automated fixtures are allowed.
+Read [PROJECT_SPEC.md](PROJECT_SPEC.md) and [README.md](README.md) first. Keep this repository a standalone library. Do not add dashboards, external consumer projects, runtime dependencies or unrelated features without agreement. Minimal automated fixtures are allowed.
 
 ## Setup and checks
 
@@ -40,3 +40,7 @@ Add a regression test for meaningful behavior changes. Use deterministic media c
 Follow [RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md). Publication is a separate owner action after external testing and metadata/name ownership checks. Do not add invented repository URLs, maintainers or test results.
 
 CI setup references: [Playwright CI](https://playwright.dev/docs/ci), [GitHub Node setup](https://github.com/actions/setup-node). No publishing credentials are required by the workflow.
+
+## Internal implementation records
+
+Historical implementation assessments live in [docs/phases](docs/phases/). They are contributor records, not the consumer guide. Use the README as the current public API reference and record subsequent product changes in CHANGELOG.md.
