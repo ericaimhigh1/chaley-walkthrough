@@ -1,7 +1,16 @@
 {
   "name": "chaley-walkthrough",
   "version": "0.1.0-rc.1",
-  "description": "Audio-clock-driven walkthroughs for web interfaces.",
+  "description": "Audio-clock-driven onboarding and product walkthroughs for web interfaces.",
+  "keywords": [
+    "onboarding",
+    "tour",
+    "guide",
+    "intro",
+    "walkthrough",
+    "user-onboarding",
+    "user-guide"
+  ],
   "type": "module",
   "license": "MIT",
   "main": "./dist/chaley-walkthrough.js",
@@ -16,11 +25,7 @@
   },
   "files": [
     "dist",
-    "docs",
-    "PROJECT_SPEC.md",
     "LICENSE",
-    "README.md",
-    "CONTRIBUTING.md",
     "CHANGELOG.md"
   ],
   "sideEffects": [
