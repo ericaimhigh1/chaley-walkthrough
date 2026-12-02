@@ -71,7 +71,19 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test.afterEach(async ({ page }) => { await page.evaluate(() => window.tour?.destroy()); });
+test.afterEach(async ({ page }, testInfo) => {
+  if (testInfo.status !== testInfo.expectedStatus) {
+    await testInfo.attach('media-state', { contentType: 'application/json', body: JSON.stringify(await page.evaluate(() => ({
+      state: window.tour?.state, playError: window.playError,
+      issues: window.issues.map(issue => ({
+        ...issue, cause: String(issue.cause),
+        mediaCode: issue.cause instanceof MediaError ? issue.cause.code : null,
+        mediaMessage: issue.cause instanceof MediaError ? issue.cause.message : null,
+      })),
+    })), null, 2) });
+  }
+  await page.evaluate(() => window.tour?.destroy());
+});
 
 test('real audio drives cues, pause/resume, seeking, completion and replay', async ({ page }) => {
   expect(await page.evaluate(() => window.audioCreates)).toBe(0);

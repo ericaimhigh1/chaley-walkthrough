@@ -352,9 +352,9 @@ Stopping or destroying the tour does not close your application's dialog.
 
 ## Automatic scrolling
 
-Visible targets are left in place. Other targets use native `scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" })`, including nested scroll containers and CSS scroll margins. Reduced motion uses `instant`. Full target containment is required, with one pixel tolerance; oversized targets may never satisfy it.
+Visible targets are left in place. For other targets, native `scrollIntoView` calculates the destination using `block: "center"` and `inline: "nearest"`, including nested scroll containers and CSS scroll margins. The library animates those scroll positions over 350 ms using cancellable animation frames. Reduced motion moves instantly. Full target containment is required, with one pixel tolerance; oversized targets may never satisfy it.
 
-Audio continues while scrolling. The old spotlight is hidden and the new one appears after three stable, visible frames. Waiting stops after two seconds with a recoverable `SCROLL_INCOMPLETE` warning if the target is still inaccessible. Cue change, seek, stop, end and destroy cancel the wait and freeze the native scroll chain at its current position. A seek may initiate a new scroll to its destination. Pause cancels actions but lets scrolling finish. Leave enough narration time for scrolling and transitions.
+Audio continues while scrolling. The old spotlight is hidden and the new one appears after three stable, visible frames. Waiting stops after two seconds with a recoverable `SCROLL_INCOMPLETE` warning if the target is still inaccessible. Cue change, seek, stop, end and destroy cancel the wait and animation, leaving the scroll chain at its current position. A seek may initiate a new scroll to its destination. Pause cancels actions but lets scrolling finish. Leave enough narration time for scrolling and transitions.
 
 ## Developer-controlled actions
 

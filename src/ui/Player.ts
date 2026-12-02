@@ -154,8 +154,11 @@ export class Player {
 
     this.time.textContent = `${formatTime(state.currentTime)} / ${state.duration === null ? "--:--" : formatTime(state.duration)}`;
     this.progress.disabled = state.duration === null || state.duration <= 0;
-    this.progress.max = String(state.duration ?? 0);
-    this.progress.value = String(state.currentTime);
+    // Avoid resetting the native range control during an in-progress keyboard edit.
+    const maximum = String(state.duration ?? 0);
+    const value = String(state.currentTime);
+    if (this.progress.max !== maximum) this.progress.max = maximum;
+    if (this.progress.value !== value) this.progress.value = value;
     this.progress.setAttribute(
       "aria-valuetext",
       `${formatTime(state.currentTime)} of ${state.duration === null ? "unknown duration" : formatTime(state.duration)}`,

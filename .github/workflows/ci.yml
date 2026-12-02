@@ -23,6 +23,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Start audio output for real media tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pulseaudio
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=chaley_test
+          pactl set-default-sink chaley_test
+          pactl info
       - run: npm run typecheck
       - run: npm test
       - run: npm run test:package

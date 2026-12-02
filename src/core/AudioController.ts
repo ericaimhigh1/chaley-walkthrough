@@ -61,7 +61,10 @@ export class AudioController {
   seek(time: number): number {
     const clamped =
       this.duration === null ? time : Math.min(time, this.duration);
-    if (this.element.readyState === 0) this.pendingTime = clamped;
+    // Setting currentTime to its existing value can still trigger seeking/waiting
+    // events. In particular, do not interrupt initial playback with a seek to zero.
+    if (clamped === this.element.currentTime) this.pendingTime = null;
+    else if (this.element.readyState === 0) this.pendingTime = clamped;
     else {
       this.element.currentTime = clamped;
       this.pendingTime = null;

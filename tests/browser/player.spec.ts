@@ -87,8 +87,12 @@ test('captions are literal text and toggle with a keyboard button', async ({ pag
 test('slider is labelled and keyboard operable with visible focus', async ({ page }) => {
   await setup(page, { timeline: [] });
   const slider = page.getByRole('slider', { name: 'Walkthrough progress' });
-  await slider.focus(); await page.keyboard.press('ArrowRight');
-  expect(await page.evaluate(() => window.tour.state.currentTime)).toBeCloseTo(0.1);
+  await slider.focus();
+  await expect(slider).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => page.evaluate(() => window.tour.state.currentTime)).toBeCloseTo(0.1);
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(() => page.evaluate(() => window.tour.state.currentTime)).toBe(0);
   await expect(slider).toHaveAttribute('aria-valuetext', '0:00 of 0:30');
   expect(await slider.evaluate(e => getComputedStyle(e).outlineStyle)).toBe('solid');
 });
@@ -148,7 +152,9 @@ test('modal player and highlight escape transformed clipping and preserve native
   await setup(page, { timeline: [{ time: 0, target: '#dialog-target' }] });
   await expect(page.locator('#dialog-target')).toBeFocused();
   await assertDialogHighlight(page, '#dialog-target');
-  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  const pause = page.getByRole('button', { name: 'Pause', exact: true });
+  await pause.focus();
+  await page.keyboard.press('Space');
   await expect(page.getByRole('button', { name: 'Resume', exact: true })).toBeFocused();
   expect(await page.evaluate(() => window.tour.state.status)).toBe('paused');
   // The player remains outside the small dialog's clipping rectangle.
