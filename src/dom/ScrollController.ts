@@ -42,38 +42,44 @@ export class ScrollController {
     let timer: number | null = null;
     let stable = 0;
     let previous = '';
+    let active = true;
+    let started: number | null = null;
+    const positions = ancestors.map(node => ({ node, left: node.scrollLeft, top: node.scrollTop, endLeft: 0, endTop: 0 }));
+    const reducedMotion = view.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const finish = (notify: boolean, visible = false) => {
+      if (!active) return;
+      active = false;
       if (frame !== null) view.cancelAnimationFrame(frame);
       if (timer !== null) view.clearTimeout(timer);
       this.cleanup = null;
-      // Native smooth scrolling has no AbortSignal. Freeze owned scroll chains in place.
-      // A same-position instant scroll can be ignored before Chrome's first smooth frame.
-      // Change a scrollable coordinate and restore it in this task to abort that queued frame.
-      for (const node of ancestors) {
-        if (node === this.document.scrollingElement || node === this.document.body) continue;
-        const left = node.scrollLeft, top = node.scrollTop;
-        if (node.scrollHeight > node.clientHeight) node.scrollTo({ left, top: top > 0 ? top - 1 : 1, behavior: 'instant' });
-        else if (node.scrollWidth > node.clientWidth) node.scrollTo({ left: left > 0 ? left - 1 : 1, top, behavior: 'instant' });
-        node.scrollTo({ left, top, behavior: 'instant' });
-      }
-      const left = view.scrollX, top = view.scrollY;
-      if (this.document.documentElement.scrollHeight > view.innerHeight) view.scrollTo({ left, top: top > 0 ? top - 1 : 1, behavior: 'instant' });
-      else if (this.document.documentElement.scrollWidth > view.innerWidth) view.scrollTo({ left: left > 0 ? left - 1 : 1, top, behavior: 'instant' });
-      view.scrollTo({ left, top, behavior: 'instant' });
       if (notify) done(visible);
     };
     this.cleanup = () => finish(false);
-    const tick = () => {
+    const tick = (now: number) => {
+      if (!active) return;
       if (this.document.getElementById(reference.slice(1)) !== element || !element.isConnected) { finish(true); return; }
+      started ??= now;
+      const progress = reducedMotion ? 1 : Math.min(1, (now - started) / 350);
+      const eased = 1 - (1 - progress) ** 3;
+      for (const { node, left, top, endLeft, endTop } of positions) {
+        if (left !== endLeft || top !== endTop) node.scrollTo({ left: left + (endLeft - left) * eased, top: top + (endTop - top) * eased, behavior: 'instant' });
+      }
       const rect = element.getBoundingClientRect();
       const position = `${rect.x}:${rect.y}`;
       stable = position === previous ? stable + 1 : 0;
       previous = position;
-      if (stable >= 3 && isTargetVisible(element)) { finish(true, true); return; }
+      if (progress === 1 && stable >= 3 && isTargetVisible(element)) { finish(true, true); return; }
       frame = view.requestAnimationFrame(tick);
     };
     try {
-      element.scrollIntoView({ behavior: view.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center', inline: 'nearest' });
+      // Let native layout compute destinations (including scroll margins and nested
+      // containers), then animate owned frames instead of an uncancellable compositor scroll.
+      element.scrollIntoView({ behavior: 'instant', block: 'center', inline: 'nearest' });
+      for (const position of positions) {
+        position.endLeft = position.node.scrollLeft;
+        position.endTop = position.node.scrollTop;
+      }
+      if (!reducedMotion) for (const { node, left, top } of positions) node.scrollTo({ left, top, behavior: 'instant' });
       timer = view.setTimeout(() => finish(true, isTargetVisible(element)), 2000);
       frame = view.requestAnimationFrame(tick);
     } catch { finish(false); return false; }

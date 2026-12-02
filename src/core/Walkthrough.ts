@@ -177,7 +177,9 @@ export class Walkthrough {
         resolve();
       }, cause => {
         if (this.pending !== pending || this.audio !== audio) return;
-        this.fail('PLAYBACK_REJECTED', 'Audio playback was rejected. Start or resume from a user gesture.', cause);
+        // Browsers may reject play() before dispatching the media error event.
+        if (audio.error) this.fail('MEDIA_ERROR', audio.error.message || 'The audio could not be loaded or decoded.', audio.error);
+        else this.fail('PLAYBACK_REJECTED', 'Audio playback was rejected. Start or resume from a user gesture.', cause);
       });
     } catch (cause) {
       if (this.pending === pending) this.fail('PLAYBACK_REJECTED', 'Audio playback could not start.', cause);

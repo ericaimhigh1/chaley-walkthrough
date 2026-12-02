@@ -16,6 +16,7 @@
     "product tour"
   ],
   "repository": "https://github.com/ericaimhigh1/chaley-walkthrough",
+  "homepage": "https://usechaley.dev",
   "type": "module",
   "license": "MIT",
   "main": "./dist/chaley-walkthrough.js",

@@ -192,6 +192,22 @@ describe('audio playback lifecycle', () => {
     audio.rejectPlay(new Error('aborted')); await Promise.resolve();
     expect(errors).toHaveBeenCalledTimes(1); expect(instance.state.status).toBe('error');
   });
+  it('classifies a media failure when play rejects before the error event', async () => {
+    const instance = tour(); const errors = vi.fn(); instance.on('error', errors);
+    const pending = instance.start(); const audio = media[0]!;
+    audio.error = { message: 'source not supported' };
+    audio.rejectPlay(new DOMException('source not supported', 'NotSupportedError'));
+    await expect(pending).rejects.toBe(audio.error);
+    audio.fire('error');
+    expect(errors).toHaveBeenCalledTimes(1);
+    expect(errors.mock.calls[0]![0].code).toBe('MEDIA_ERROR');
+  });
+  it('does not perform a redundant startup seek when metadata arrives', async () => {
+    const instance = tour(); const pending = instance.start(); const audio = media[0]!;
+    const seek = vi.spyOn(audio, 'currentTime', 'set');
+    audio.metadata(); audio.resolvePlay(); await pending;
+    expect(seek).not.toHaveBeenCalled();
+  });
   it('reports a seek failure without changing the previous snapshot', async () => {
     const instance = tour(); const audio = await play(instance); const errors = vi.fn(); instance.on('error', errors);
     const state = instance.state; audio.seekError = true;

@@ -39,10 +39,6 @@ for (const required of [
   "LICENSE",
   "README.md",
   "CHANGELOG.md",
-  "CONTRIBUTING.md",
-  "docs/USAGE.md",
-  "docs/phases/PHASE_9.md",
-  "docs/phases/PHASE_10.md",
 ])
   assert(files.includes(required), `Missing package file: ${required}`);
 assert(
@@ -54,7 +50,7 @@ assert(
 );
 assert(
   files.every((file) =>
-    /^(dist\/|docs\/|package.json$|README.md$|LICENSE$|CONTRIBUTING.md$|CHANGELOG.md$|PROJECT_SPEC.md$)/.test(
+    /^(dist\/|package.json$|README.md$|LICENSE$|CHANGELOG.md$)/.test(
       file,
     ),
   ),

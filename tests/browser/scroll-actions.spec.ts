@@ -71,14 +71,17 @@ test('visible targets and scroll false do not scroll', async ({ page }) => {
   await page.evaluate(() => window.tour.seek(2));
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
-test('seek and stop cancel stale scrolling and visuals', async ({ page }) => {
-  await setup(page, { timeline: [{ time: 0, target: '#far' }, { time: 2, target: null }] });
+for (const target of ['#far', '#nested'] as const) for (const delay of [0, 100]) {
+test(`seek and stop cancel stale scrolling and visuals (${target}, ${delay}ms)`, async ({ page }) => {
+  await setup(page, { timeline: [{ time: 0, target }, { time: 2, target: null }] });
+  if (delay) await page.waitForTimeout(delay);
   await page.evaluate(() => { window.tour.seek(2); window.tour.stop(); });
-  const position = await page.evaluate(() => window.scrollY);
+  const position = await page.evaluate(() => [window.scrollY, document.getElementById('scroller')!.scrollTop]);
   await page.waitForTimeout(250);
-  expect(await page.evaluate(() => window.scrollY)).toBe(position);
+  expect(await page.evaluate(() => [window.scrollY, document.getElementById('scroller')!.scrollTop])).toEqual(position);
   await expect(page.locator(root)).not.toBeVisible();
 });
+}
 test('unreachable clipping times out recoverably', async ({ page }) => {
   await page.locator('#scroller').evaluate(e => { e.style.overflow = 'clip'; });
   await setup(page, { timeline: [{ time: 0, target: '#nested' }] });
