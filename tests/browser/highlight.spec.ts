@@ -56,7 +56,7 @@ test('positions a persistent highlight and backdrop with a transparent cutout', 
     const style = getComputedStyle(element);
     return { radius: style.borderRadius, shadow: style.boxShadow, outline: style.outlineColor, background: style.backgroundColor, transition: style.transitionDuration, animation: style.animationName };
   });
-  expect(styles).toMatchObject({ radius: '8px', outline: 'rgb(99, 102, 241)', background: 'rgba(0, 0, 0, 0)', transition: '0s', animation: 'none' });
+  expect(styles).toMatchObject({ radius: '8px', outline: 'rgb(0, 57, 163)', background: 'rgba(0, 0, 0, 0)', transition: '0s', animation: 'none' });
   expect(styles.shadow).toContain('rgba(0, 0, 0, 0.1)');
   await page.locator(highlight).evaluate(element => { element.setAttribute('data-identity-check', 'original'); });
   await page.evaluate(() => window.tour.seek(2));
