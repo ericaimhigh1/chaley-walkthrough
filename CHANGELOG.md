@@ -2,6 +2,22 @@
 
 Consumer-facing release notes for Chaley Walkthrough. Each release records features, fixes and behavior changes relevant to applications using the package. See the [README](README.md) for installation, examples and the complete API reference.
 
+## 0.1.1 - 2026-12-02
+
+### Fixes
+
+- Stop stale scrolling after seeking or stopping a walkthrough. Scrolling now uses cancellable animation frames while preserving nested-container support, CSS scroll margins and reduced-motion behavior.
+- Avoid an unnecessary seek to zero during audio startup that could interrupt playback and prevent the initial cue's action from running.
+- Report `MEDIA_ERROR` when a media load or decoding failure rejects `play()` before the browser dispatches its error event.
+- Avoid resetting unchanged progress-slider values during player updates, preserving native keyboard interaction.
+
+### Tests and CI
+
+- Align package verification with the files included in the published archive and update the highlight test to expect the documented default color.
+- Add regression coverage for media startup, error-event ordering and immediate or mid-animation scroll cancellation in page and nested containers.
+- Improve keyboard-control assertions and attach media diagnostics to failed browser tests.
+- Configure a virtual PulseAudio output for real-media tests on Linux CI runners.
+
 ## 0.1.0 - 2026-11-29
 
 First release without a prerelease identifier, carrying forward the audio-guided walkthrough capabilities introduced in `0.1.0-rc.1`.
